@@ -42,18 +42,18 @@ Useful options:
 * `--continue-on-failure` — keep running remaining rounds if a single workflow fails.
 * `--delete-remote-artifacts` — delete each GitHub Actions artifact after it is downloaded and extracted locally (recommended for `--repetitions 30` to avoid GitHub Free's 500 MB artifact storage quota).
 
-## Re-running Analysis Standalone
+## Analysis, Charts, and Excel Workbook
 
-`run-benchmark.py` runs `analyze-results.py` automatically at the end. You can also re-run analysis at any time:
+`run-benchmark.py` runs `analyze-results.py` automatically at the end. You can also re-run analysis, generate all 5 publication-ready figures, and build the formatted Excel workbook at any time:
 
 ```bash
 python3 experiments/scripts/analyze-results.py experiments/results/<experiment-id>
+python3 experiments/scripts/plot-results.py experiments/results/<experiment-id>
+uv run experiments/scripts/export-excel.py experiments/results/<experiment-id>
 ```
 
-Outputs in `experiments/results/<experiment-id>/summary/`:
+Outputs in `experiments/results/<experiment-id>/`:
 
-* `all-runs.csv` — flat tidy dataset of every measured `(round, level, component)` row.
-* `pipeline-stats.csv` — full 7-component application pipeline totals (median, mean, std, min, p95, max, overhead vs. L0, incremental delta).
-* `component-stats.csv` — per-component statistics across levels.
-* `stage-stats.csv` — per-stage statistics summed across all 7 components.
-* `summary.md` — Markdown tables ready for review or thesis reporting.
+* `summary/benchmark-results.xlsx` — multi-sheet Excel workbook (`Overview`, `Security Stages`, `Per-Component`, `Stage Matrix`, `Round Totals` with live formulas, `Component Stats`, and `All Runs (Raw)`) with embedded native charts.
+* `summary/paired-stats.csv`, `summary/security-stages-stats.csv`, `summary/round-totals.csv`, `summary/pipeline-stats.csv`, `summary/component-stats.csv`, `summary/stage-stats.csv`, `summary/component-metadata.csv`, `summary/all-runs.csv`, and `summary/summary.md`.
+* `figures/fig1_cumulative_stages.{png,pdf,svg}` through `figures/fig5_stability_across_rounds.{png,pdf,svg}` (300 DPI PNG + vector PDF/SVG).

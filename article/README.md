@@ -1,0 +1,1 @@
+Upload this ZIP as a new Overleaf project. Select pdfLaTeX and main.tex. Edit author details and section files. Figures are supplied but commented out in results.tex. Add real BibTeX entries, remove the placeholder References section and uncomment bibliography commands. The font is New TX (Times-compatible). No conference branding or page limit.

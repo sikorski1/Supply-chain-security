@@ -1,0 +1,44 @@
+\documentclass[a4paper,10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,amsmath}
+\usepackage{microtype,indentfirst,titlesec}
+\usepackage[font=small,labelfont=bf,labelsep=colon]{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\columnsep}{0.8cm}
+\setlength{\parindent}{0.75cm}
+\setlength{\parskip}{0pt}
+\titleformat{\section}{\centering\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\pagestyle{empty}
+\begin{document}
+\twocolumn[
+\begin{center}
+{\Large\bfseries Evaluating the Performance Overhead of Software Supply Chain Security in CI/CD Pipelines\par}
+\vspace{10pt}
+{Kacper Sikora\par}
+\vspace{4pt}
+{\small AGH University of Krakow, Krakow, Poland\par}
+\end{center}
+\vspace{12pt}
+]
+\noindent{\small\textbf{Abstract:} Software supply chain security has become an increasingly important aspect of modern software development. However, integrating security mechanisms into continuous integration and continuous delivery (CI/CD) pipelines introduces additional execution-time overhead. This study measures the performance overhead of software supply chain security controls in a CI/CD pipeline for a seven-component microservices application. Six configurations were evaluated, starting from a baseline and cumulatively adding software bill of materials (SBOM) generation, vulnerability scanning, container image signing and verification, provenance attestations, and deployment policy enforcement. Each configuration was evaluated across 24 rounds on a self-hosted GitHub Actions runner deploying to a local Kubernetes cluster, using Syft, Trivy, Cosign, SLSA provenance, and OPA/Gatekeeper. The results show that enabling all security controls increased total pipeline execution time by a paired median of 22.3 seconds (+55.2\%) compared to the baseline. SBOM generation with Syft was the dominant contributor to the overhead, accounting for 70.8\% of direct security-stage time, whereas Trivy SBOM scanning, Cosign signing and verification, SLSA provenance, and OPA policy evaluation contributed 5.1\%, 9.0\%, 10.5\%, and 4.5\%, respectively. Relative overhead also varied noticeably across components, from +34.4\% for the frontend to +153.4\% for the lightweight Node.js worker built on a larger Debian base image. These results indicate that once SBOM generation is in place, adding signing, provenance, and policy enforcement adds relatively little extra time, so optimization should focus primarily on SBOM generation and lean container images.\par}
+\medskip
+\noindent{\small\textbf{Keywords:} CI/CD, container security, performance overhead, software bill of materials, software supply chain security.\par}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/related-work}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/threats-to-validity}
+\input{sections/conclusion}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

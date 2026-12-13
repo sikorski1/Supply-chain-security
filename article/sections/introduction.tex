@@ -1,0 +1,14 @@
+\section{Introduction}
+
+Modern applications require an easily maintainable and properly managed architecture. Many of these applications are built as containerized microservices relying heavily on third-party dependencies and automated CI/CD pipelines, making software supply chain attacks a major threat~\cite{chandramouli2024supplychain,wahl2026breaking}.
+
+Standards and tools (such as Syft, Trivy, Cosign, SLSA, and OPA/Gatekeeper) are increasingly adopted by the industry to secure the software supply chain. However, teams often hesitate to adopt a full multi-layer security stack because of concerns about cumulative execution-time overhead and limited empirical, stage-level data on realistic polyglot applications~\cite{kanemoto2026sbom,nogueira2026policy}.
+
+In this study, the following research questions are addressed:
+\begin{itemize}
+  \item \textbf{RQ1:} How much cumulative and incremental execution-time overhead do L1--L5 supply chain security configurations introduce to a realistic polyglot application?
+  \item \textbf{RQ2:} Which individual security stages dominate total overhead?
+  \item \textbf{RQ3:} How does security overhead vary across components with different programming languages, dependency ecosystems, and container base images?
+\end{itemize}
+
+To answer these questions, a seven-component microservices application was evaluated across six configurations, starting from a baseline and cumulatively adding each security control. In total, we executed 24 interleaved rounds (1,008 component builds) on a self-hosted GitHub Actions runner deploying to a local Kubernetes cluster, providing a reproducible benchmark and stage-level overhead breakdown across Go, Node.js, Python, and React services. The remainder of this paper is organized as follows: Section~2 introduces the technical background, Section~3 reviews related work, Section~4 details the experimental methodology, Section~5 presents the results, Section~6 discusses practical implications, Section~7 examines threats to validity, and Section~8 concludes the paper.
