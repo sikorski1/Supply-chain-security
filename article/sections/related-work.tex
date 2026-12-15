@@ -1,3 +1,11 @@
 \section{Related Work}
-% Review and compare relevant research.
-\noindent\textit{[To be written.]}
+
+Several guidelines and articles address securing CI/CD pipelines against supply chain threats. One of these documents, NIST SP 800-204D~\cite{chandramouli2024supplychain}, provides recommendations for reinforcing the security of the whole workflow. Securing the delivery process should start from the source code repository, applying code review and avoiding secret leaks, while keeping developers aware of dependencies and their vulnerabilities. Similarly, Wahl and Yankson~\cite{wahl2026breaking} examine detecting software supply chain vulnerabilities directly inside CI/CD pipelines, highlighting build-stage risks and automated checks. While these recommendations and studies explain what controls to adopt and what threats exist, they do not empirically measure the cumulative build-time cost of running them together.
+
+The empirical study by Kanemoto et al.~\cite{kanemoto2026sbom} shows how developers use SBOMs in GitHub Actions in practice. Their main findings are that the usage of SBOMs is still low and projects that already generate SBOMs often fail to leverage their full potential. However, their focus is on adoption and usage patterns rather than benchmarking the execution-time cost of securing the pipeline.
+
+For artifact integrity and origin verification, Newman et al.~\cite{newman2022sigstore} introduced Sigstore to simplify cryptographic software signing, while the SLSA v1.0 specification~\cite{slsa2023spec} defines progressive provenance requirements for build systems. Both efforts focus on cryptographic design and security guarantees rather than quantifying cumulative build-time overhead across an entire multi-service pipeline.
+
+In addition, the study by Nogueira and Resende~\cite{nogueira2026policy} shows how important it is to enforce policies both in the build pipeline and in the Kubernetes cluster with a single policy engine. It describes how developers can ensure defense in depth and the benefits coming from it. Although the study is not focused on benchmarking the cost of policy enforcement, it provides a good starting point for understanding the importance of enforcing unified policies across both stages.
+
+In contrast to prior work that examines individual controls, adoption, or governance in isolation, this article benchmarks a complete cumulative stack (L0--L5) on one realistic seven-component microservices application across 24 repeated rounds, breaking down the overhead by configuration, by pipeline stage, and by differences across component ecosystems.

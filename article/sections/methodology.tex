@@ -1,3 +1,54 @@
 \section{Methodology}
-% Experimental environment, application architecture, security levels and measurement protocol.
-\noindent\textit{[To be written.]}
+
+\subsection{Benchmark Workload}
+The benchmark workload is a seven-component microservices application summarized in Table~\ref{tab:components}, together with each component's source and container image SBOM package counts. The application is a simple orders dashboard with a product catalog, a payment service, an order management service, an API gateway, a notification worker, an analytics worker, and a web frontend. It follows a polyglot approach, using Go, Node.js/TypeScript, Python, and React. The services share PostgreSQL~17 and NATS JetStream~2.11 as supporting infrastructure; both use official images and are excluded from the image-level benchmark. All application source code and dependency versions remained frozen at one specific commit throughout the experiment.
+
+\begin{table*}[t]
+\centering
+\caption{Custom application components included in the CI/CD benchmark workload.}
+\label{tab:components}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{l l X r r}
+\toprule
+\textbf{Component} & \textbf{Runtime / Base Image} & \textbf{Role} & \textbf{Src SBOM} & \textbf{Img SBOM} \\
+\midrule
+\texttt{inventory}     & Go 1.27.3 / Alpine 3.22           & Product catalog and stock reservations            & 26  & 236   \\
+\texttt{payments}      & Go 1.27.3 / Alpine 3.22           & Internal simulated payment service                & 26  & 236   \\
+\texttt{orders}        & Go 1.27.3 / Alpine 3.22           & Order lifecycle orchestration and NATS publishing & 31  & 242   \\
+\texttt{api-gateway}   & Go 1.27.3 / Alpine 3.22           & Public HTTP reverse proxy                         & 13  & 226   \\
+\texttt{notifications} & Node 24.11 + Bun 1.3 / Debian     & Asynchronous order-event notification worker      & 109 & 3,521 \\
+\texttt{analytics}     & Python 3.12 + uv 0.13 / Debian    & Asynchronous order-event analytics worker         & 13  & 3,883 \\
+\texttt{frontend}      & React + Vite + Bun / Nginx Alpine & Orders Dashboard web UI                           & 633 & 1,315 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Security Configurations (L0--L5)}
+The benchmark evaluates six cumulative configurations summarized in Table~\ref{tab:levels}.
+\begin{table*}[t]
+\centering
+\caption{Cumulative security configurations evaluated in the benchmark.}
+\label{tab:levels}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{Level} & \textbf{Added Tool (Pinned Version)} & \textbf{Added Timed Stages} & \textbf{Deploy Reference} \\
+\midrule
+\textbf{L0} & Baseline (no security controls)          & \texttt{checkout}, \texttt{install}, \texttt{test}, \texttt{build}, \texttt{push}, \texttt{deploy} & Mutable tag \\
+\textbf{L1} & Syft \texttt{v1.57.1}                    & \texttt{sbom\_source}, \texttt{sbom\_image} (CycloneDX JSON)                                       & Mutable tag \\
+\textbf{L2} & Trivy \texttt{v0.76.2}                   & \texttt{scan\_source}, \texttt{scan\_image} (\texttt{trivy sbom}, offline)                         & Mutable tag \\
+\textbf{L3} & Cosign \texttt{v3.1.4}                   & \texttt{sign\_image}, \texttt{verify\_image} (key-based offline)                                   & Tag + SHA-256 digest \\
+\textbf{L4} & Cosign \texttt{v3.1.4} (SLSA v1.0)       & \texttt{attest\_provenance}, \texttt{verify\_provenance}                                           & Tag + SHA-256 digest \\
+\textbf{L5} & OPA \texttt{v1.22.4} + Gatekeeper \texttt{v3.23.1} & \texttt{policy\_eval} (CI/CD) + Kubernetes admission webhook                               & Tag + SHA-256 digest \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+Each level extends the previous one without changing earlier stages, keeping \texttt{docker build} identical across L0--L5. The baseline configuration (L0) runs without any security controls. L1 adds source and container image SBOM generation using Syft (CycloneDX JSON). L2 adds offline SBOM vulnerability scanning using Trivy against a pre-downloaded vulnerability database; Trivy runs in non-blocking reporting mode (\texttt{-{}-exit-code 0}) to allow every component to finish deployment. L3 adds key-based offline image signing and verification using Cosign and switches Kubernetes deployments to tag+digest references (\texttt{<image>@<sha256>}), pinning the verified manifest while still triggering a Pod rollout on each run. L4 adds SLSA Provenance v1.0 attestation creation and verification using Cosign. L5 adds policy enforcement in two places. First, OPA checks the generated artifacts in CI/CD before deployment, blocking critical source vulnerabilities while logging image OS vulnerabilities as warnings. Second, OPA Gatekeeper validates deployments inside Kubernetes; it is enabled on the \texttt{benchmark} namespace only during L5 runs so L0--L4 have no admission webhook overhead.
+
+\subsection{Experimental Environment}
+To ensure that the benchmark would not be interrupted by external factors such as shared cloud GitHub Actions runners, remote Docker registry latency, or external Kubernetes cluster variance, all runs were executed on a dedicated self-hosted runner machine. The machine was an Acer Nitro~5 laptop with an AMD Ryzen~7 8845HS processor (8 cores / 16 threads), 16~GiB RAM, AC power, and the Linux \texttt{performance} ACPI profile. The workstation ran Docker~29.5.2, a local OCI registry (\texttt{registry:2} on \texttt{localhost:5001}), and a single-node \texttt{kind} cluster (\texttt{kindest/node:v1.37.0}). Workflows and component jobs were serialized (\texttt{max-parallel: 1} with a shared concurrency group), and unrelated host containers were stopped to avoid resource contention.
+
+\subsection{Measurement Protocol and Statistical Analysis}
+Setup steps (cluster preparation, runtime and tool installation, Trivy database download, and artifact upload) were kept outside the measured window. Before each run, old \texttt{sha256-*} Cosign referrer tags were also cleared from the local registry so repeated runs on the same image digest would not accumulate extra signatures. Stage and total durations were recorded using Python's monotonic nanosecond clock (\texttt{time.monotonic\_ns()}). Before Round~1, one untimed L5 warm-up run was executed to populate local caches and container image layers. Each security level was then executed 24 times in rotated interleaved L0--L5 rounds (four balanced cycles of six positions, totaling 144 measured workflow runs and 1,008 component builds), with each round running a complete pipeline for every microservice. Results were summarized using the median, mean, standard deviation, 95th percentile (p95), within-round paired deltas, and two-sided Wilcoxon signed-rank tests.

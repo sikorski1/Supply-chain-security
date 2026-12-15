@@ -1,3 +1,5 @@
 \section{Conclusion}
-% Summarize findings and answer research questions.
-\noindent\textit{[To be written.]}
+
+This study evaluated the execution-time overhead of cumulative software supply chain security controls (L0--L5) across 24 rounds (1,008 component builds) on a seven-service polyglot application. Enabling all L1--L5 controls increased total pipeline time by a paired median of +22.33~s (+55.2\%) over the baseline. Most of that cost came from Syft SBOM generation, which accounted for 70.8\% of direct security-stage time, while Trivy SBOM scanning (5.1\%), Cosign image signing and verification (9.0\%), SLSA provenance (10.5\%), and OPA/Gatekeeper policy enforcement (4.5\% plus a small admission delay) each added relatively little extra time. Across individual services, relative overhead ranged from +34.4\% for \texttt{frontend} to +153.4\% for \texttt{notifications}, depending mainly on container base-image size rather than source dependency count.
+
+For engineering teams, the main takeaway is straightforward: focus optimization on SBOM generation and lean container base images rather than skipping signing, provenance, or policy checks. Future work can extend this benchmark to keyless Sigstore signing with public Rekor transparency logs, cold-cache builds, and multi-node cloud Kubernetes clusters.

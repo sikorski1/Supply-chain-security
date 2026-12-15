@@ -1,3 +1,10 @@
 \section{Threats to Validity}
-% Discuss internal, external, construct and conclusion validity.
-\noindent\textit{[To be written.]}
+
+\noindent\textbf{Internal validity.}
+The 24 rounds ran across two sessions separated by a host pause (Rounds 1--15 and 16--24). During the second session, baseline test time shifted upward by about 7.1~s across all levels. This was mitigated by running L0--L5 in rotated interleaved order and evaluating within-round paired deltas; individual security stages remained stable across both sessions, and a single Trivy database refresh between sessions changed scan times by less than 10~ms.
+
+\noindent\textbf{External validity.}
+All runs used a single self-hosted laptop with a local OCI registry, a single-node \texttt{kind} cluster, and warm caches. Shared cloud CI runners, remote registries, cold builds, or multi-node clusters would change both absolute durations and relative overhead. The benchmark also covers one seven-service application (Go, Node.js, Python, and React) and one pinned toolchain (Syft, Trivy, Cosign, OPA/Gatekeeper), so other ecosystems (such as JVM or .NET) or alternative tools (such as Grype or Kyverno) may show different results.
+
+\noindent\textbf{Construct validity.}
+Cosign ran in local key-based mode rather than keyless mode with public Fulcio and Rekor transparency logs, so external network latency is excluded from the signing and verification times. Trivy scanned the generated SBOMs offline instead of scanning full container images directly and ran in non-blocking mode, while OPA logged base-image OS vulnerabilities as warnings so every component could finish deploying through L5.

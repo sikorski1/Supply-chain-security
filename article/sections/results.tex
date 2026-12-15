@@ -1,26 +1,99 @@
 \section{Results}
-% Report measured results and statistical analysis.
-\noindent\textit{[To be written.]}
 
-% Uncomment and place figures as needed. Use figure* for full-width plots.
-% \begin{figure*}[t]
-%   \centering
-%   \includegraphics[width=\textwidth]{cumulative-overhead}
-%   \caption{Aggregated CI/CD stage times by security level.}
-%   \label{fig:cumulative-overhead}
-% \end{figure*}
+\subsection{Cumulative Pipeline Overhead (L0--L5)}
+Table~\ref{tab:cumulative} and Figure~\ref{fig:cumulative-overhead} summarize the aggregated execution times across all six security configurations. Enhancing supply chain security with all L5 mechanisms increased total pipeline time by a paired median of +22.33~s (+55.2\%) over L0 (pooled median 37.76~s to 59.76~s; mean 39.98~s to 62.10~s). The largest single jump is from L0 to L1 (+14.86~s, +37.6\%), while each subsequent level (L2--L5) adds a much smaller incremental step: +2.43~s, +1.97~s, +1.75~s, and +1.61~s (paired medians), all statistically significant ($p < 0.02$ at every step).
 
-% \begin{figure*}[t]
-%   \centering
-%   \includegraphics[width=\textwidth]{security-stages}
-%   \caption{Measured security-stage costs at L5.}
-%   \label{fig:security-stages}
-% \end{figure*}
+The pooled L5 median (59.76~s) sits slightly below L4 (59.89~s) due to a session-level shift in baseline test time between Rounds 1--15 and 16--24, while within-round paired deltas remove that shift and show monotonic growth from L0 to L5.
 
-% \begin{figure*}[t]
-%   \centering
-%   \includegraphics[width=\textwidth]{component-overhead}
-%   \caption{Per-component security overhead.}
-%   \label{fig:component-overhead}
-% \end{figure*}
+\begin{table*}[t]
+\centering
+\caption{Aggregated pipeline execution times across all seven components ($N = 24$ rounds per level). All levels L1--L5 differ significantly from L0 (two-sided Wilcoxon signed-rank test, $p < 0.0001$).}
+\label{tab:cumulative}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{l r r r r r r}
+\toprule
+\textbf{Level} & \textbf{Median (s)} & \textbf{Mean $\pm$ SD (s)} & \textbf{p95 (s)} & \textbf{Paired $\Delta$ vs.\ L0} & \textbf{Paired $\Delta$ vs.\ Prev.\ (s)} & \textbf{$p$ (vs.\ Prev.)} \\
+\midrule
+\textbf{L0} & 37.76 & 39.98 $\pm$ 3.92 & 45.05 & --                 & --     & --          \\
+\textbf{L1} & 52.08 & 54.94 $\pm$ 4.81 & 63.43 & +14.86 s (+37.6\%) & +14.86 & $<0.0001$   \\
+\textbf{L2} & 54.57 & 56.82 $\pm$ 4.26 & 62.58 & +17.29 s (+43.1\%) & +2.43  & 0.0016      \\
+\textbf{L3} & 56.75 & 59.17 $\pm$ 4.61 & 66.01 & +19.13 s (+49.7\%) & +1.97  & $<0.0001$   \\
+\textbf{L4} & 59.89 & 60.85 $\pm$ 4.00 & 66.20 & +20.89 s (+50.6\%) & +1.75  & 0.0115      \\
+\textbf{L5} & 59.76 & 62.10 $\pm$ 3.85 & 67.36 & +22.33 s (+55.2\%) & +1.61  & 0.0194      \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.72\textwidth]{cumulative-overhead}
+  \caption{Aggregated CI/CD pipeline stage durations across security levels L0--L5 (medians across 24 rounds, summed over all seven components).}
+  \label{fig:cumulative-overhead}
+\end{figure*}
+
+\subsection{Stage-Level Security Breakdown}
+As shown in Table~\ref{tab:security-stages} and Figure~\ref{fig:security-stages}, the direct security stages at L5 sum to a median of 19.85~s across the seven components. Syft SBOM generation dominates, with image and source SBOM generation taking 70.8\% of the direct security time. The remaining controls are far cheaper: SLSA provenance creation and verification take 10.5\%, Cosign signing and verification take 9.0\%, Trivy offline SBOM scanning takes 5.1\%, and OPA CLI policy evaluation takes 4.5\%. OPA Gatekeeper runs as a Kubernetes admission webhook and is therefore captured inside the \texttt{deploy} stage, which rose modestly from 6.51~s at L4 to 6.88~s at L5 in pooled median (+0.11~s paired median across all seven deployments).
+
+\begin{table*}[p]
+\centering
+\caption{Direct security-stage execution times at L5, summed across all seven components ($N = 24$ rounds), ranked by median duration.}
+\label{tab:security-stages}
+\footnotesize
+\renewcommand{\arraystretch}{0.94}
+\begin{tabularx}{\textwidth}{l X l r r r r}
+\toprule
+\textbf{Stage} & \textbf{Security Control} & \textbf{Level} & \textbf{Median (s)} & \textbf{Mean $\pm$ SD (s)} & \textbf{p95 (s)} & \textbf{Share (\%)} \\
+\midrule
+\texttt{sbom\_image}        & Syft image SBOM            & L1 & 9.10  & 9.21 $\pm$ 0.47  & 9.35 & 45.85 \\
+\texttt{sbom\_source}       & Syft source SBOM           & L1 & 4.96  & 5.07 $\pm$ 0.26  & 5.26 & 24.99 \\
+\texttt{attest\_provenance} & SLSA provenance attest     & L4 & 1.60  & 1.58 $\pm$ 0.11  & 1.77 & 8.04  \\
+\texttt{sign\_image}        & Cosign image signing       & L3 & 1.48  & 1.48 $\pm$ 0.16  & 1.76 & 7.44  \\
+\texttt{policy\_eval}       & OPA CLI policy evaluation  & L5 & 0.90  & 0.91 $\pm$ 0.04  & 0.92 & 4.54  \\
+\texttt{scan\_image}        & Trivy image SBOM scan      & L2 & 0.55  & 0.56 $\pm$ 0.02  & 0.57 & 2.79  \\
+\texttt{verify\_provenance} & SLSA provenance verify     & L4 & 0.49  & 0.49 $\pm$ 0.02  & 0.50 & 2.45  \\
+\texttt{scan\_source}       & Trivy source SBOM scan     & L2 & 0.47  & 0.47 $\pm$ 0.02  & 0.48 & 2.35  \\
+\texttt{verify\_image}      & Cosign image verification  & L3 & 0.31  & 0.31 $\pm$ 0.01  & 0.32 & 1.55  \\
+\midrule
+\textbf{Total}              & \textbf{All direct stages} & -- & \textbf{19.85} & \textbf{20.07} & -- & \textbf{100.00} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.66\textwidth]{security-stages}
+  \caption{Median execution time and share of direct security-stage overhead at L5 across all seven components.}
+  \label{fig:security-stages}
+\end{figure*}
+
+\subsection{Per-Component Overhead}
+Table~\ref{tab:component-results} and Figure~\ref{fig:component-overhead} show that measured overhead differs widely across the seven microservices in both absolute (+2.23~s to +5.04~s) and relative (+34.4\% to +153.4\%) terms. Worth mentioning are \texttt{notifications}, which has the highest overhead (+5.04~s, +153.4\%) due to its short L0 baseline (3.35~s) and large Debian image (3,521 packages; image SBOM alone takes 3.48~s), and \texttt{frontend}, which has the lowest relative overhead (+34.4\%, +2.75~s) despite having the largest source SBOM (633 packages) because it runs on a leaner Nginx Alpine image with a longer baseline (6.65~s). Similarly, \texttt{analytics} incurs the second highest absolute cost (+3.53~s on Debian with 3,883 image packages) but a moderate relative increase (+39.9\%) given its slower baseline (9.08~s), while the four Go/Alpine services remain uniform (+2.23~s to +2.91~s, or +42.6\% to +70.1\%).
+
+\begin{table*}[p]
+\centering
+\caption{Per-component median execution times (seconds) across L0--L5 and paired L5 vs.\ L0 overhead ($N = 24$ rounds).}
+\label{tab:component-results}
+\footnotesize
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+\textbf{Component} & \textbf{L0} & \textbf{L1} & \textbf{L2} & \textbf{L3} & \textbf{L4} & \textbf{L5} & \textbf{Paired $\Delta$ (s)} & \textbf{Paired Rel.} \\
+\midrule
+\texttt{inventory}     & 5.24 & 6.39  & 6.90  & 7.06  & 7.43  & 7.41  & +2.23 & +42.6\%  \\
+\texttt{payments}      & 4.46 & 6.19  & 6.69  & 6.89  & 7.18  & 7.32  & +2.91 & +65.4\%  \\
+\texttt{orders}        & 4.60 & 6.40  & 6.86  & 7.02  & 7.39  & 7.46  & +2.79 & +60.9\%  \\
+\texttt{api-gateway}   & 4.03 & 5.57  & 6.22  & 6.35  & 6.63  & 6.93  & +2.84 & +70.1\%  \\
+\texttt{notifications} & 3.35 & 7.38  & 7.72  & 7.99  & 8.25  & 8.42  & +5.04 & +153.4\% \\
+\texttt{analytics}     & 9.08 & 11.45 & 11.53 & 12.08 & 12.24 & 12.55 & +3.53 & +39.9\%  \\
+\texttt{frontend}      & 6.65 & 8.23  & 8.47  & 8.77  & 9.12  & 9.56  & +2.75 & +34.4\%  \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[p]
+  \centering
+  \includegraphics[width=0.86\textwidth]{component-overhead}
+  \caption{Per-component median execution time and relative security overhead from L0 to L5.}
+  \label{fig:component-overhead}
+\end{figure*}
