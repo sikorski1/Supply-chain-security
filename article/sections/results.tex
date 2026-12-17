@@ -5,7 +5,7 @@ Table~\ref{tab:cumulative} and Figure~\ref{fig:cumulative-overhead} summarize th
 
 The pooled L5 median (59.76~s) sits slightly below L4 (59.89~s) due to a session-level shift in baseline test time between Rounds 1--15 and 16--24, while within-round paired deltas remove that shift and show monotonic growth from L0 to L5.
 
-\begin{table*}[t]
+\begin{table*}[p]
 \centering
 \caption{Aggregated pipeline execution times across all seven components ($N = 24$ rounds per level). All levels L1--L5 differ significantly from L0 (two-sided Wilcoxon signed-rank test, $p < 0.0001$).}
 \label{tab:cumulative}
@@ -25,9 +25,9 @@ The pooled L5 median (59.76~s) sits slightly below L4 (59.89~s) due to a session
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[t]
+\begin{figure*}[p]
   \centering
-  \includegraphics[width=0.72\textwidth]{cumulative-overhead}
+  \includegraphics[width=0.78\textwidth]{cumulative-overhead}
   \caption{Aggregated CI/CD pipeline stage durations across security levels L0--L5 (medians across 24 rounds, summed over all seven components).}
   \label{fig:cumulative-overhead}
 \end{figure*}
@@ -62,15 +62,14 @@ As shown in Table~\ref{tab:security-stages} and Figure~\ref{fig:security-stages}
 
 \begin{figure*}[p]
   \centering
-  \includegraphics[width=0.66\textwidth]{security-stages}
+  \includegraphics[width=0.76\textwidth]{security-stages}
   \caption{Median execution time and share of direct security-stage overhead at L5 across all seven components.}
   \label{fig:security-stages}
 \end{figure*}
 
 \subsection{Per-Component Overhead}
-Table~\ref{tab:component-results} and Figure~\ref{fig:component-overhead} show that measured overhead differs widely across the seven microservices in both absolute (+2.23~s to +5.04~s) and relative (+34.4\% to +153.4\%) terms. Worth mentioning are \texttt{notifications}, which has the highest overhead (+5.04~s, +153.4\%) due to its short L0 baseline (3.35~s) and large Debian image (3,521 packages; image SBOM alone takes 3.48~s), and \texttt{frontend}, which has the lowest relative overhead (+34.4\%, +2.75~s) despite having the largest source SBOM (633 packages) because it runs on a leaner Nginx Alpine image with a longer baseline (6.65~s). Similarly, \texttt{analytics} incurs the second highest absolute cost (+3.53~s on Debian with 3,883 image packages) but a moderate relative increase (+39.9\%) given its slower baseline (9.08~s), while the four Go/Alpine services remain uniform (+2.23~s to +2.91~s, or +42.6\% to +70.1\%).
-
-\begin{table*}[p]
+Table~\ref{tab:component-results} and Figure~\ref{fig:component-overhead} show that measured overhead differs widely across the seven microservices in both absolute (+2.23~s to +5.04~s) and relative (+34.4\% to +153.4\%) terms.
+\begin{table*}[t]
 \centering
 \caption{Per-component median execution times (seconds) across L0--L5 and paired L5 vs.\ L0 overhead ($N = 24$ rounds).}
 \label{tab:component-results}
@@ -90,10 +89,10 @@ Table~\ref{tab:component-results} and Figure~\ref{fig:component-overhead} show t
 \bottomrule
 \end{tabular}
 \end{table*}
-
-\begin{figure*}[p]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.86\textwidth]{component-overhead}
+  \includegraphics[width=0.90\textwidth]{component-overhead}
   \caption{Per-component median execution time and relative security overhead from L0 to L5.}
   \label{fig:component-overhead}
 \end{figure*}
+Worth mentioning are \texttt{notifications}, which has the highest overhead (+5.04~s, +153.4\%) due to its short L0 baseline (3.35~s) and large Debian image (3,521 packages; image SBOM alone takes 3.48~s), and \texttt{frontend}, which has the lowest relative overhead (+34.4\%, +2.75~s) despite having the largest source SBOM (633 packages) because it runs on a leaner Nginx Alpine image with a longer baseline (6.65~s). Similarly, \texttt{analytics} incurs the second highest absolute cost (+3.53~s on Debian with 3,883 image packages) but a moderate relative increase (+39.9\%) given its slower baseline (9.08~s), while the four Go/Alpine services remain uniform (+2.23~s to +2.91~s, or +42.6\% to +70.1\%).

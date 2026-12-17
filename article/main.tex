@@ -4,7 +4,7 @@
 \usepackage[english]{babel}
 \usepackage{newtxtext,newtxmath}
 \usepackage[margin=2cm]{geometry}
-\usepackage{graphicx,booktabs,tabularx,amsmath,placeins}
+\usepackage{graphicx,booktabs,tabularx,amsmath,placeins,flushend}
 \usepackage{microtype,indentfirst,titlesec}
 \usepackage[font=small,labelfont=bf,labelsep=colon,skip=4pt]{caption}
 \usepackage[hidelinks]{hyperref}
@@ -12,17 +12,17 @@
 \setcounter{dbltopnumber}{4}
 \setcounter{totalnumber}{5}
 \renewcommand{\dbltopfraction}{0.9}
-\renewcommand{\dblfloatpagefraction}{0.7}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\dblfloatpagefraction}{0.65}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\columnsep}{0.8cm}
 \setlength{\parindent}{0.75cm}
 \setlength{\parskip}{0pt}
 \titleformat{\section}{\centering\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{\MakeUppercase}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{6pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
 \pagestyle{empty}
 \begin{document}
 \twocolumn[
@@ -47,6 +47,8 @@
 \input{sections/threats-to-validity}
 \input{sections/conclusion}
 \FloatBarrier
+{\small
 \bibliographystyle{plain}
 \bibliography{references}
+}
 \end{document}
